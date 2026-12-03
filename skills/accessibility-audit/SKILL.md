@@ -20,8 +20,10 @@ Read `../querying-noibu-data/references/vscode-runtime.md` once.
 
 **Nothing else is required to run a plain audit.** It never touches a repo or ticket platform on its own.
 
-1. **Scanner: a browser tool already in the session** that can open a URL and run a script on the page: VS Code's integrated browser if its tools can run a page script, or the Playwright MCP server (`browser_navigate` + `browser_evaluate`). The page script is in `references/scan-snippet.md`; use it verbatim.
-   - **None present:** tell the operator plainly that this audit needs a browser it can control, and that the quickest way is to add the Playwright MCP server (in VS Code: Extensions view, search `@mcp playwright`, Install), then start a new chat and run `/noibu:accessibility-audit` again. Then stop. Never offer a reduced fallback such as a manual web-fetch review. It's a materially weaker audit than this skill promises.
+1. **Scanner: use the VS Code integrated browser tools when available.** The required capabilities are opening a page and evaluating a script in that page. In this host, use `openBrowserPage` for each plain URL and `runPlaywrightCode` to wait about 3 seconds, then evaluate the function in `references/scan-snippet.md` with `page.evaluate`. The `runPlaywrightCode` call must access page content through `page.evaluate`; do not access `document` or `window` directly from the tool's outer code.
+   - A browser page does **not** need to be shared with the chat. If no page is shared, open one with `openBrowserPage`; do not treat an empty shared-pages list as a missing scanner.
+   - A Playwright MCP server (`browser_navigate` + `browser_evaluate`) is also supported when present.
+   - **No controllable browser with page-script evaluation available:** tell the operator plainly that this audit needs a browser it can control, and that the quickest way is to add the Playwright MCP server (in VS Code: Extensions view, search `@mcp playwright`, Install), then start a new chat and run `/noibu:accessibility-audit` again. Then stop. Never offer a reduced fallback such as a manual web-fetch review. It's a materially weaker audit than this skill promises.
 2. **Domain.** UUID → use it. Name only → `noibu_get_domain`. Neither → `noibu_list_domains`; use the domain if there's exactly one, otherwise ask. Never block on this.
 
 Repo and ticket tools are only needed if the operator opts into automated PRs/tickets, and only if such tools are already in the session — see Step 4. They are never solicited.
@@ -49,7 +51,7 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
 
 ## Step 1 — Resolve and scan
 
-1. Confirm the scanner from Setup is available, then resolve the domain.
+1. Confirm page-opening and page-script-evaluation tools from Setup are available (a shared browser tab is not required), then resolve the domain.
 2. Pull the top pages by 30-day pageviews with exactly this call (tested), with the dates set to the last 30 days:
    ```
    noibu_get_page_visits({
@@ -67,7 +69,7 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
    })
    ```
    `url` comes back as a path; prefix it with `https://<domain>`. Skip pages that only render with a cart or a login (checkout, account, order pages), since loading them cold redirects and you'd scan a different page. Keep the first 10 that remain.
-3. For each page: load the plain URL (no query parameter), wait about 3 seconds, and run the script from `references/scan-snippet.md` through the browser tool. See `references/wcag-violations.md` → **Scan mechanics**. No screenshots — selector + HTML snippet is enough to locate a finding.
+3. For each page: call `openBrowserPage` with the plain URL (no query parameter), wait about 3 seconds, then call `runPlaywrightCode` with `page.evaluate(async () => { ... })`, using the function body from `references/scan-snippet.md`. If using Playwright MCP instead, navigate to the plain URL, wait about 3 seconds, then evaluate the same function. See `references/wcag-violations.md` → **Scan mechanics**. No screenshots — selector + HTML snippet is enough to locate a finding.
 4. Pool every violation (see **Pooling**), score with the Priority formula, sort descending.
 
 This step alone may run in a subagent (see **Rules**) if that helps keep the session's context light — it must hand back the pooled, ranked findings as data, and nothing more. Steps 2 onward always run directly in this session.

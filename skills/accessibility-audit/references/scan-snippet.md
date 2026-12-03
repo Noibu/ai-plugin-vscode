@@ -2,13 +2,24 @@
 
 # Scan snippet
 
-Run this function on each page through the browser tool's evaluate call
-(for the Playwright MCP server, `browser_navigate` to the plain URL, wait
-about 3 seconds for the page to settle, then `browser_evaluate` with this
-function). Use it verbatim. It loads axe-core, runs only the WCAG 2.0/2.1
-A and AA rules, and returns a compact result. Keep the result small: the
-first 5 nodes per violation plus the full node count is enough for pooling
-and the report.
+Run this function on each page through the browser tool's page evaluation.
+In VS Code, call `openBrowserPage` with the plain URL, then use
+`runPlaywrightCode` with the returned page ID and code shaped like this,
+copying the statements inside the function below into the callback:
+
+```js
+await page.waitForTimeout(3000);
+return await page.evaluate(async () => {
+  // Paste the scan function body here.
+});
+```
+
+A shared browser tab is not required. With the Playwright MCP server,
+navigate to the plain URL, wait about 3 seconds, then evaluate this
+function body verbatim. It loads axe-core, runs only the WCAG 2.0/2.1 A and
+AA rules, and returns a compact result. Keep the result small: the first 5
+nodes per violation plus the full node count is enough for pooling and the
+report.
 
 ```js
 async () => {
