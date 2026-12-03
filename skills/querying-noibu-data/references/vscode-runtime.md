@@ -34,7 +34,7 @@ Every Noibu skill in this plugin defers to it when it mentions "this host".
 
 ## Web pages
 
-- VS Code has an **integrated browser** the agent can open pages in. When its tools are in the session, use it to read live storefront pages (read-only: never log in, submit forms, or check out). Otherwise use the web-fetch tool (`#fetch`). Read only what the skill needs, such as script `src` attributes or headings, and discard the rest.
+- VS Code has an **integrated browser** the agent can open pages in and, when `runPlaywrightCode` is available, run page scripts through `page.evaluate`. Use `openBrowserPage` to open a live storefront URL; a page does not need to be shared with the chat first. Browser inspection is read-only: never log in, submit forms, or check out. Otherwise use the web-fetch tool (`#fetch`) for ordinary page inspection. Read only what the skill needs, such as script `src` attributes or headings, and discard the rest. Skills that require executing a page script must not substitute web-fetch for that scan.
 - A Playwright MCP server, if present, works too. Never ask the user to install a browser tool mid-run, except where a skill says it's required.
 
 ## Not available on this host
