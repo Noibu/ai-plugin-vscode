@@ -13,7 +13,7 @@ Read `../querying-noibu-data/references/vscode-runtime.md` for what this host ca
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "setup-noibu"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "setup-noibu"`, `skillVersion: "vscode:1.0.8"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## 1. Check the sign-in
 

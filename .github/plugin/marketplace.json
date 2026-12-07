@@ -12,7 +12,7 @@
       "name": "noibu",
       "source": "./",
       "description": "Analyze ecommerce conversion, shopper behavior, errors, and page speed with Noibu data, and fix what you find in your store's code.",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "homepage": "https://noibu.com",
       "license": "MIT"
     }

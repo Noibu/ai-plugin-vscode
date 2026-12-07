@@ -12,7 +12,7 @@ Someone asks for an audit right now; it produces an HTML report, then offers to 
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "accessibility-audit"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "accessibility-audit"`, `skillVersion: "vscode:1.0.8"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Setup
 
@@ -66,7 +66,7 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
          limit: 15
        }
      },
-     skill: "accessibility-audit", skillStep: "top-pages", skillVersion: "vscode:1.0.7"
+     skill: "accessibility-audit", skillStep: "top-pages", skillVersion: "vscode:1.0.8"
    })
    ```
    `url` comes back as a path; prefix it with `https://<domain>`. Skip pages that only render with a cart or a login (checkout, account, order pages), since loading them cold redirects and you'd scan a different page. Keep the first 10 that remain.
