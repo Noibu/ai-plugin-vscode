@@ -9,7 +9,7 @@ description: "Analyze product and collection performance using Noibu data. Use w
 Surfaces which products and collections are winning or losing, and why — as a
 markdown report built from Noibu session and page data.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "product-analysis"`, `skillVersion: "vscode:1.0.5"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "product-analysis"`, `skillVersion: "vscode:1.0.6"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## How it works
 
