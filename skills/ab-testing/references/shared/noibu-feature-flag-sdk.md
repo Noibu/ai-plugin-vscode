@@ -2,10 +2,10 @@
 
 # NoibuFeatureFlag SDK: the one statement every A/B skill reads
 
-Home: this file lives in the opportunity finder
-(`ab-test-opportunity-finder/references/shared/`), which owns it. Any
+Home: this file lives in the A/B testing skill
+(`ab-testing/references/shared/`), which owns it. Any
 skill that writes, reviews or QAs variation code cites it by that path
-(inside a plugin, `../ab-test-opportunity-finder/references/shared/noibu-feature-flag-sdk.md`)
+(inside a plugin, `../ab-testing/references/shared/noibu-feature-flag-sdk.md`)
 and restates nothing from it; when the product moves, this file changes
 and the skills do not.
 

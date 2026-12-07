@@ -35,7 +35,7 @@ Installing adds the **noibu** marketplace, so VS Code picks up new versions of t
 | `/noibu:product-analysis` | Product and collection performance, views without sales |
 | `/noibu:segment-analysis` | Channel, device and country performance |
 | `/noibu:accessibility-audit` | WCAG 2.1 AA audit of your top pages, with optional fix PRs |
-| `/noibu:ab-test-opportunity-finder` | Evidence-backed A/B test ideas, created as Noibu drafts on request |
+| `/noibu:ab-testing` | Evidence-backed A/B test ideas, created as Noibu drafts on request |
 | `/noibu:build-business-context` | Teaches Noibu about your business so every answer gets sharper |
 | `querying-noibu-data` | Shared query rules the other skills load automatically (hidden from the `/` menu) |
 

@@ -1,10 +1,10 @@
 ---
-name: ab-test-opportunity-finder
+name: ab-testing
 description: "Find evidence-backed A/B test opportunities for a Noibu-monitored ecommerce domain, aimed at the goal the user picks (add to cart rate, checkout starts, checkout completes, product or collection page views, a specific page, or all goals). Checks the domain has the traffic and instrumentation the goal needs, then ranks tests from 30 days of Noibu analytics. Works from Noibu data only: it does not open the store in a browser, so claims about page layout are marked as inferred and there are no visual previews. Delivers one Markdown report of ranked tests with the data behind each, weekly traffic, the setup as Noibu will receive it, and dev notes, plus a candidates.json handoff, then offers to create chosen tests as Noibu drafts. Writes no variation code. Use for A/B test ideas, CRO or experiment ideas, \"what should we test\", or planning a test on a Noibu domain. Requires the Noibu MCP connector."
 ---
 <!-- overlay: vscode — derived from the Cowork overlay (data-only, Markdown report, conversational drafts); adds an optional read of the open workspace to confirm page-structure claims, and an on-request offer to write flag-gated variation code there after drafts exist -->
 
-# A/B Test Opportunity Finder (Noibu)
+# A/B Testing (Noibu)
 
 Produce a short list of A/B test recommendations for an ecommerce store,
 aimed at the goal the merchant cares about, that the merchant can read and
@@ -45,7 +45,7 @@ What the run changes: nothing on the store and nothing in Noibu, until the
 user asks for a draft. Then it creates exactly the drafts they named. It
 never starts, updates or deletes a test.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-test-opportunity-finder"`, `skillVersion: "vscode:1.0.0"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-testing"`, `skillVersion: "vscode:1.0.0"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Speed and quiet-mode rules (these govern the whole run)
 
