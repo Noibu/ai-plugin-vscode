@@ -1,0 +1,47 @@
+name: Auto version bump
+
+on:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump plugin version and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="${GITHUB_REF#refs/heads/}"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "+${GITHUB_REF}:refs/remotes/origin/${branch}"
+            git checkout -B "$branch" "refs/remotes/origin/${branch}"
+            node .github/scripts/bump-plugin-version.js
+            version="$(node -p "require('./plugin.json').version")"
+            git add plugin.json .github/plugin/marketplace.json
+            git commit -m "chore: bump plugin version to $version"
+
+            if git push origin "HEAD:${GITHUB_REF}"; then
+              exit 0
+            fi
+
+            if [ "$attempt" -eq 5 ]; then
+              echo "Failed to push the version bump after $attempt attempts." >&2
+              exit 1
+            fi
+            sleep "$attempt"
+          done
