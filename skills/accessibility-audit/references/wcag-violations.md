@@ -2,9 +2,9 @@
 
 # WCAG violations reference — platform-agnostic
 
-Scanning engine: **axe-core**, injected directly into the page. Checks
-structural/programmatic WCAG failures only — not content quality (alt text
-accuracy, link text phrasing, heading wording).
+Scanning engine: **axe-core**, injected directly into the page. Run all
+rules, including best-practice checks. Automated checks do not assess
+content quality (alt text accuracy, link text phrasing, heading wording).
 
 For fix locations, read `references/platforms/<platform>.md` if the domain's
 platform is known, otherwise `references/platforms/generic.md`. File-path/
@@ -26,9 +26,19 @@ template guidance belongs there, not here.
 | Missing focus indicators | 2.4.7 Focus Visible | AA |
 | Unlabelled form control | 3.3.2 Labels or Instructions | A |
 
-Not exhaustive. axe-core's `violations` array is authoritative — record
-everything it returns. For a rule not in this table, use its `helpUrl` for
-the WCAG criterion.
+Not exhaustive. Record every rule returned in `violations`, but classify
+it from its tags rather than its name or description:
+
+- A rule tagged `best-practice` is not a WCAG failure. Report it separately
+  and do not assign it a WCAG criterion.
+- A confirmed WCAG 2.1 AA finding must carry an in-scope `wcag2a`,
+  `wcag2aa`, `wcag21a`, or `wcag21aa` tag. Confirm its criterion and W3C
+  Understanding URL with `helpUrl`.
+- A rule with neither category remains an unclassified automated finding.
+  Report it separately without a WCAG criterion until verified; do not
+  drop it or infer a criterion from its name.
+- If tags conflict, classify the rule as unclassified pending review; do not
+  double-count it in multiple categories.
 
 In any output shown to a person (report, chat summary), link each criterion
 to its W3C page: `https://www.w3.org/WAI/WCAG21/Understanding/<slug>.html`
@@ -63,13 +73,18 @@ Use axe-core's `impact` field as-is: `minor` | `moderate` | `serious` |
 
 ## Pooling
 
-Before scoring or reporting anything, pool every violation across all
-audited pages into one list. Deduplicate first — this is the most
-important step.
+Before scoring or reporting WCAG violations, pool them across all audited
+pages into one list. Deduplicate first — this is the most important step.
+Pool best-practice findings separately; they do not consume WCAG fix slots.
 
 - If the same **selector + criterion** appears on multiple pages, it's one
   shared-component violation, not several. Collapse it into a single
   pooled entry and sum the traffic across every page it appears on.
+- If different selectors are instances of the same verified shared
+  component and the same underlying fix, they may be pooled as one
+  component-level finding. Keep every observed selector, node count, and
+  affected page in its evidence; do not group merely because descriptions
+  sound similar.
 - "Selector" means the shared-component identifier (a class/snippet/
   section — e.g. `.promo-banner`, `header nav a`), not every literal DOM
   node. 33 product-card titles sharing one CSS rule are one pooled entry
@@ -115,24 +130,39 @@ in the two modes.
 
 ## Scan mechanics
 
-1. Navigate to the plain page URL (no query parameter).
-2. Inject axe-core, call `axe.run()`. Returns
+1. Navigate to the canonical page URL, adding a documented audit parameter
+   only when required by the site's audit integration.
+2. Inject axe-core, call unfiltered `axe.run()`. Returns
    `{ url, timestamp, violations, passes, incomplete, inapplicable }`.
+   If the Noibu audit panel is present, exclude `noibu-ada-panel` from the
+   scan context so the report does not include findings against its own UI.
 3. Each `violations` entry: `id`, `impact`, `helpUrl`, `nodes` (CSS
    `target` selectors, HTML snippets, `tags` e.g. `wcag2a`, `wcag21aa`).
-4. Parse `violations` directly. No screenshots — the report and any PR/ticket
+4. Separate `best-practice` tagged rules from WCAG violations. Parse
+   violations directly. No screenshots — the report and any PR/ticket
    evidence use the selector + HTML snippet from `nodes` instead. Screenshot
    capture and per-finding cropping was slow and token-heavy for little
    marginal value over that text data.
 5. `incomplete` entries: not confirmed violations — surface separately as
-   "needs manual review" if the count is notable.
+   "needs manual review"; never include them in violation counts. A result
+   in this array cannot become confirmed unless a separate manual test
+   provides evidence, recorded as a manual finding rather than rewriting
+   the scanner result.
 
-Record per page: URL, 30-day pageview count, violation count by `impact`, and
-`{rule id, WCAG tag(s), impact, selector, html snippet, helpUrl}` per
-violation.
+Record per page in a JSON evidence sidecar: canonical URL, audit URL,
+viewport, 30-day pageview count and date range, scanner version, scan timestamp,
+WCAG violation count by `impact`, best-practice finding count, unclassified
+finding count, and each returned rule's `{id, tags, impact, selector,
+html snippet, helpUrl, nodeCount}`. Keep the scanner's `violations` and
+`incomplete` categories intact; incomplete checks are counted separately.
+Retain sampled selectors/HTML for evidence and use `nodeCount` for instance
+totals. Redact `value` attributes in captured HTML. Derive every report
+total from this record. Store separate manual checks in a top-level
+`manualReview` array with status, method, criterion (when established),
+affected pages, and observed evidence; never merge them into scanner arrays.
 
 **If injection fails** (CSP block):
-- Retry once against the plain URL.
+- Retry once against the same audit URL.
 - If site-wide, report it explicitly — don't silently switch scanning
   engines.
 
