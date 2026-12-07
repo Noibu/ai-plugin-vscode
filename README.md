@@ -31,7 +31,7 @@ It signs you in to Noibu, picks your store and checks that data is flowing. That
 }
 ```
 
-New versions then install when you start a new chat. To update right away, type `/plugin update noibu@noibu` in Copilot Chat.
+Copilot then installs new versions on its own. It doesn't check every time you open a chat, so a new version can take a while to arrive. To get it right away, type `/plugin update noibu@noibu` in Copilot Chat.
 
 Copilot only updates plugins from added marketplaces like this one when `autoUpdate` is on. Admins on Copilot Business or Enterprise can turn it on for everyone by setting `autoUpdate: true` on the `noibu` marketplace in enterprise managed settings.
 
@@ -80,4 +80,3 @@ The skills are adapted from Noibu's [Copilot Cowork plugin](https://github.com/N
 ## License
 
 MIT
- 

@@ -75,7 +75,7 @@ Noibu ships improvements to this plugin regularly, but Copilot only installs the
 
 1. Find the user's Copilot settings file: `~/.copilot/settings.json` on Mac and Linux, `%USERPROFILE%\.copilot\settings.json` on Windows. If the `COPILOT_HOME` environment variable is set, it's `settings.json` inside that folder instead.
 2. Read it if it exists. If `extraKnownMarketplaces` already has an entry whose `source.repo` is `Noibu/ai-plugin-vscode` with `"autoUpdate": true`, say in one line that automatic updates are already on and move on. Don't ask.
-3. Otherwise ask with the question tool: **"Turn on automatic updates for Noibu? New versions install when you start a new chat."** Options: **Yes, turn them on** / **Not now**.
+3. Otherwise ask with the question tool: **"Turn on automatic updates for Noibu? Copilot will install new versions on its own."** Options: **Yes, turn them on** / **Not now**.
 4. **Yes:** add this entry under `extraKnownMarketplaces`, keeping everything else in the file exactly as it is. Create the file with just this content if it doesn't exist. If an entry for `Noibu/ai-plugin-vscode` already exists under another name, add `"autoUpdate": true` to that entry instead of adding a second one.
 
    ```json
@@ -89,7 +89,7 @@ Noibu ships improvements to this plugin regularly, but Copilot only installs the
    }
    ```
 
-   The file is outside the workspace, so VS Code asks the user to approve the edit. That's expected; tell them to approve it. Then confirm in one line: "Automatic updates are on. New versions install when you start a new chat."
+   The file is outside the workspace, so VS Code asks the user to approve the edit. That's expected; tell them to approve it. Then confirm in one line: "Automatic updates are on. Copilot checks for new versions from time to time, so one can take a while to arrive. To get it right away, type `/plugin update noibu@noibu`."
    - If the file isn't valid JSON, or you can't edit it, don't change anything. Show the entry above, give the file path, and ask them to add it themselves.
 5. **Not now:** say in one line that they can update any time by typing `/plugin update noibu@noibu` in chat, or by running `/noibu:setup-noibu` again to turn on automatic updates.
 
