@@ -20,7 +20,7 @@ Read `../querying-noibu-data/references/vscode-runtime.md` once.
 
 **Nothing else is required to run a plain audit.** It never touches a repo or ticket platform on its own.
 
-1. **Scanner: use the VS Code integrated browser tools when available.** The required capabilities are opening a page and evaluating a script in that page. In this host, use `openBrowserPage` for each plain URL and `runPlaywrightCode` to wait about 3 seconds, then evaluate the function in `references/scan-snippet.md` with `page.evaluate`. The `runPlaywrightCode` call must access page content through `page.evaluate`; do not access `document` or `window` directly from the tool's outer code.
+1. **Scanner: use the VS Code integrated browser tools when available.** The required capabilities are opening a page and evaluating a script in that page. In this host, use `openBrowserPage` for the audit URL selected in Step 1 and `runPlaywrightCode` to wait about 3 seconds, then evaluate the function in `references/scan-snippet.md` with `page.evaluate`. The `runPlaywrightCode` call must access page content through `page.evaluate`; do not access `document` or `window` directly from the tool's outer code.
    - A browser page does **not** need to be shared with the chat. If no page is shared, open one with `openBrowserPage`; do not treat an empty shared-pages list as a missing scanner.
    - A Playwright MCP server (`browser_navigate` + `browser_evaluate`) is also supported when present.
    - **No controllable browser with page-script evaluation available:** tell the operator plainly that this audit needs a browser it can control, and that the quickest way is to add the Playwright MCP server (in VS Code: Extensions view, search `@mcp playwright`, Install), then start a new chat and run `/noibu:accessibility-audit` again. Then stop. Never offer a reduced fallback such as a manual web-fetch review. It's a materially weaker audit than this skill promises.
@@ -42,6 +42,7 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
 - **Never merge anything.** A human does all merges, issue-closing, and status changes.
 - **Link out, don't embed derived status** — never reproduce a GitHub Issue/ticket's live status in the report.
 - **Pool before scoring or reporting anything.** Same selector + criterion = one finding (`references/wcag-violations.md` → Pooling).
+- **Classify from scan evidence, never from the rule name or a guessed criterion.** A `best-practice` tag is not a WCAG violation. A WCAG violation must have an in-scope WCAG 2.0/2.1 A/AA tag and a criterion confirmed from `helpUrl`. Keep any other automated rule unclassified until verified; do not silently drop it.
 - **A "link" means an actual `<a href>`, never styled text.** External URLs: `<a href="...">text</a>`. Same-document (e.g. Key Findings row → detail section): `<a name="finding-N"/>` + `<a href="#finding-N">`.
 - **A subagent, if this host offers one, may run Step 1's scan only.** The scan is read-only and self-contained, so delegating it to keep this session's context light is fine. The subagent must return the raw pooled findings as data; nothing else may be delegated. **Steps 2–4 always run directly in this session**: the report build, the chat reply, and saving the file. A subagent's prose summary drifts from Step 3's required chat structure.
 
@@ -69,8 +70,35 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
    })
    ```
    `url` comes back as a path; prefix it with `https://<domain>`. Skip pages that only render with a cart or a login (checkout, account, order pages), since loading them cold redirects and you'd scan a different page. Keep the first 10 that remain.
-3. For each page: call `openBrowserPage` with the plain URL (no query parameter), wait about 3 seconds, then call `runPlaywrightCode` with `page.evaluate(async () => { ... })`, using the function body from `references/scan-snippet.md`. If using Playwright MCP instead, navigate to the plain URL, wait about 3 seconds, then evaluate the same function. See `references/wcag-violations.md` → **Scan mechanics**. No screenshots — selector + HTML snippet is enough to locate a finding.
-4. Pool every violation (see **Pooling**), score with the Priority formula, sort descending.
+3. For each page, scan `www.4imprint.com` with `ada-audit=1` added to the browser URL (preserving any existing query parameters); this exposes the audit integration used by the 4imprint report. For other domains, use the plain URL unless that site has a documented audit mode. Keep the canonical URL without audit parameters in the report. Use the same viewport for every page: match the reference audit's viewport when known; otherwise set 1280×800. In VS Code, call `page.setViewportSize({ width: 1280, height: 800 })` before waiting about 3 seconds and evaluating the function from `references/scan-snippet.md` with `page.evaluate`; if matching a known reference viewport, substitute those dimensions in the snippet. For Playwright MCP, set the same viewport if supported; otherwise record the actual viewport and disclose the comparison limitation. The snippet runs all rules; do not filter out best-practice findings. See `references/wcag-violations.md` → **Scan mechanics**. No screenshots — selector + HTML snippet is enough to locate a finding.
+4. For each scanned page, retain a compact machine-readable evidence record containing the canonical URL, audit URL/mode, page state notes, viewport, pageviews/date range, scanner version, scan timestamp, and every returned rule's ID, tags, impact, `helpUrl`, description, node count, and sampled selectors/HTML. Preserve the raw categories (`violations` vs. `incomplete`); do not rewrite or infer them during capture. Save the records as `noibu/[Domain] Accessibility Audit [MM] [DD] [YYYY].scan.json`. Keep it alongside the report as audit evidence; do not include credentials, cookies, or full page text.
+   Use this shape so each run is auditable and comparable:
+   ```json
+   {
+     "schemaVersion": 1,
+     "domain": "<domain>",
+     "generatedAt": "<ISO timestamp>",
+     "pageviewDateRange": { "startTime": "<ISO timestamp>", "endTime": "<ISO timestamp>" },
+     "manualReview": [],
+     "pages": [{
+       "canonicalUrl": "<URL without audit-only parameters>",
+       "auditUrl": "<URL actually scanned>",
+       "pageStateNotes": "<relevant non-sensitive state, such as consent banner visible>",
+       "pageviews": 0,
+       "viewport": { "width": 0, "height": 0, "devicePixelRatio": 1 },
+       "scannerVersion": "<reported version>",
+       "scannedAt": "<ISO timestamp>",
+       "violations": [],
+       "incomplete": []
+     }]
+   }
+   ```
+   Copy the scanner's `violations` and `incomplete` arrays into the corresponding page record unchanged; don't synthesize missing rules or treat the five sampled nodes as a complete node list.
+5. Classify and pool every result (see **Pooling**), score WCAG violations with the Priority formula, and sort descending. Keep `best-practice`, `incomplete`, and unclassified automated findings separate from WCAG violations.
+
+### Reconcile against a reference audit
+
+When asked to align with another audit, compare findings one by one in working data before writing the report. Record each reference finding as **confirmed**, **not reproduced**, **needs manual review**, or **out of scope**, with the page, evidence, and method used. Match page URLs, audit mode, scanner version, viewport, and relevant page state where known; disclose scope differences rather than forcing identical totals. For manual findings, test the interaction directly where possible (for example keyboard-operating sliders, tab order and visible focus, accessible names, landmarks, heading order, document title, and empty IDs). If the browser session cannot establish a result, leave it unverified; never promote an incomplete automated check or copy a reference finding into confirmed violations without evidence. Save each manual check and its evidence in the sidecar's `manualReview` array; never add manual results to the scanner's `violations` or `incomplete` arrays.
 
 This step alone may run in a subagent (see **Rules**) if that helps keep the session's context light — it must hand back the pooled, ranked findings as data, and nothing more. Steps 2 onward always run directly in this session.
 
@@ -79,21 +107,32 @@ This step alone may run in a subagent (see **Rules**) if that helps keep the ses
 Build the report from the pooled, ranked findings as a self-contained HTML document. There's no PDF renderer on this host. Plain HTML elements, minimal inline CSS, no card chrome or dashboard layout, same as the other skills' exports.
 
 - **File name**: save to the open workspace as `noibu/[Domain] Accessibility Audit [MM] [DD] [YYYY].html` (e.g. `noibu/Example.com Accessibility Audit 09 09 2026.html`).
-- Title, subtitle (domain, standard, page count), audit date, one-line spacer, divider rule.
+- Title, subtitle (domain, standard, page count), audit date, scan conditions (scanner version, audit mode where applicable, and viewport), one-line spacer, divider rule. If viewport or scanner versions differ between pages, state that and link the detailed per-page values in the evidence sidecar.
 - Disclaimer (verbatim): *"This skill generates automated WCAG 2.1 AA accessibility reports. Automated tools detect 30%–90% of issues on the pages that were scanned. Results are informational only, not legal advice or a compliance certification. Manual testing by a qualified professional is required for complete coverage."*
 - **Executive summary** — intro paragraph, stats paragraph, then severity metric cards. No specific finding named here.
   - **Intro** (2–3 sentences): pages scanned and why, total pageviews covered, AA-is-the-legal-standard line, and (if automation already ran this cycle) how many findings were auto-filed as tickets.
-  - **Stats paragraph**: raw instance count + pooled/unique fix count, with the pooling relationship spelled out. E.g. *"We found 271 violation instances across the pages. Many repeat the same issue on multiple pages — once pooled, that's 27 unique fixes."* No severity breakdown or rule-type count here.
-  - **Metric cards** — one row, four cards (Critical/Serious/Moderate/Minor) as a single four-column `<table>`, each cell bordered and shaded with a large bold number over a small label. Colors: critical `#A32D2D`/`#FCEBEB`, serious `#854F0B`/`#FAEEDA`, moderate `#8A6D0B`/`#FEF6DA`, minor neutral gray. Zero counts still get a card. Equal-width cells, full content width, matching padding and border.
-- **Pages scanned** — table: page (hyperlinked to its live URL), 30-day pageviews, violation instances.
-- **Key findings** — table: # / Finding (links to detail section) / WCAG (linked) / Severity / Automated tickets (only if at least one exists at generation time).
+  - **Stats paragraph**: raw WCAG violation instance count + pooled/unique WCAG fix count, with the pooling relationship spelled out. E.g. *"We found 271 violation instances across the pages. Many repeat the same issue on multiple pages — once pooled, that's 27 unique fixes."* Best-practice findings and incomplete checks are counted separately in their own sections. No severity breakdown or rule-type count here.
+  - **Metric cards** — one row, four cards (Critical/Serious/Moderate/Minor) as a single four-column `<table>`, each cell bordered and shaded with a large bold number over a small label. Counts are unique pooled WCAG findings by impact, not raw node instances; exclude best-practice, incomplete, unclassified, and manual findings. Colors: critical `#A32D2D`/`#FCEBEB`, serious `#854F0B`/`#FAEEDA`, moderate `#8A6D0B`/`#FEF6DA`, minor neutral gray. Zero counts still get a card. Equal-width cells, full content width, matching padding and border.
+- **Needs manual review** — when scans return incomplete checks, show a separate section after the metric cards. Pool by rule id + selector; include the description, node count, affected pages, selectors, and HTML snippets. State clearly that these checks are inconclusive, are not confirmed violations, and are excluded from violation counts, severity cards, and fix totals. Do not assign them a severity or priority. Omit the section when there are no incomplete checks.
+- **Best-practice findings** — report rules tagged `best-practice` and not carrying conflicting WCAG tags in a separate section, including their impact, description, selectors, snippets, and affected pages. These are not WCAG violations: exclude them from WCAG violation totals, severity cards, and the WCAG fix ranking. Do not invent a WCAG criterion; label them as best-practice findings. Omit the section when there are none.
+- **Unclassified automated findings** — if a violation has neither a `best-practice` tag nor an in-scope WCAG A/AA tag, or its tags conflict, report it separately without a WCAG criterion or severity ranking until its classification is verified. Do not omit it or count it as a WCAG violation. Omit the section when there are none.
+- **Manually confirmed findings** — when a manual interaction test confirms an issue (or verifies a finding from a reference audit), report it in its own section with the method, observed evidence, affected page, and criterion if established. Source the section from `manualReview` in the sidecar. Keep manual findings distinct from automated counts and severity cards; never use an automated `impact` value as a manual severity. Do not duplicate an automated best-practice item as a WCAG violation unless separate manual evidence supports that criterion.
+- **Pages scanned** — table: page (hyperlinked to its canonical live URL), 30-day pageviews, WCAG violation instances, and best-practice finding instances.
+- **Key findings** — table: confirmed WCAG findings only; # / Finding (links to detail section) / WCAG (linked) / Severity / Automated tickets (only if at least one exists at generation time). Best-practice, incomplete, unclassified, and manually observed findings belong only in their respective sections.
 - One detail section per finding: severity badge inline and left-aligned at the start of the "Pages affected / Pageviews affected" line (e.g. **Severity:** SERIOUS | Pages affected: 10 | Pageviews affected (30-day, est.): 95,120); WCAG Violation line (criterion + link); plain-English description; CSS selector and HTML snippet from `nodes` (monospace block); Suggested fix (+ ticket link if one exists); Scanned pages affected (comma-separated, each hyperlinked) as the final line.
   - **Every element in a finding's detail section is its own block with real spacing, never packed tight against its neighbor** — the severity/pages-affected header line, the WCAG line, the description, the Selector label and block, the Example HTML label and block, the Suggested fix line, the Automated ticket link line (when present), and the Scanned pages affected line. Give each a non-zero `margin-bottom` sized to its font; nothing should render with less than ~6px of breathing room from what's above or below it.
   - The document is left-aligned by default; the only centered elements are the metric cards' number and label.
 
-No appendix, no per-page violation matrix.
+No appendix or per-page violation matrix. Link the JSON evidence sidecar from a short **Scan evidence** line near the audit date.
 
-**Before delivering the report**, verify a link resolves in each of: a Pages Scanned row, a Key Findings row, a WCAG criterion, a finding's Scanned pages affected line. Also visually check **every** finding's full detail section — not a sample — for overlap between any two adjacent elements (metric cards included). Fix any defect before Step 3 — don't ship and caveat.
+**Before delivering the report**, reconcile the HTML against the JSON evidence sidecar:
+
+- Every WCAG finding has an in-scope WCAG A/AA tag and a criterion confirmed by its `helpUrl`; a `best-practice`-tagged rule never appears as a WCAG finding.
+- All `incomplete` rules remain unconfirmed and outside WCAG counts; every unclassified automated rule is still represented separately.
+- Per-page WCAG and best-practice instance totals equal the sums of their source `nodeCount` values. Pooled counts, severity cards, and chat counts are derived from those same records, not estimated separately.
+- The raw violation instance total equals WCAG + best-practice + unclassified instance totals. Incomplete checks are counted separately and excluded.
+- Reconcile every finding's rule ID, tags, selectors, affected pages, and count to the sidecar. Do not deliver if any displayed count or category disagrees; correct the synthesis first.
+- Verify a link resolves in each of: a Pages Scanned row, a Key Findings row, a WCAG criterion, a finding's Scanned pages affected line, and the evidence sidecar. Also visually check **every** finding's full detail section — not a sample — for overlap between any two adjacent elements (metric cards included).
 
 ## Step 3 — Reply and deliver the report
 
@@ -101,14 +140,17 @@ One turn, exactly these two pieces in order, nothing else: no closing sentence, 
 
 1. **Chat reply**, three short paragraphs:
    - **Scope** — pages scanned and why, total pageviews, AA-standard line. Same content as the report's intro.
-   - **Stats** — raw instance count + pooled/unique fix count with the pooling relationship, then severity as a bullet list (always all four, even at zero):
+   - **Stats** — raw WCAG violation count + pooled/unique fix count with the pooling relationship, then severity as a bullet list (always all four, even at zero):
      > We found 271 violation instances across the pages. Many repeat the same issue on multiple pages — once pooled, that's 27 unique fixes:
      > - 24 serious
      > - 2 moderate
      > - 1 minor
      > - 0 critical
-   - **Top violation** — name the single highest-priority finding, e.g. *"The highest-priority issue is **[finding name]**, affecting an estimated [pageviews] pageviews across [N] pages"* — close with *"...the rest of the findings and suggested fixes are in the report below."* This is the only finding named in chat; the report's own intro/stats stay aggregate-only.
-2. **Point to the report file:** one final line with its workspace path, saying it opens in any browser and can be printed to PDF. Nothing after that line.
+     - If there are incomplete checks, add one sentence with their count, explicitly saying they require manual review and are not confirmed violations.
+     - If there are best-practice findings, add their count separately and state they are not WCAG violations.
+     - If there are manually confirmed findings, give their count separately and label them as manually confirmed, not part of the automated totals.
+   - **Top violation** — if automated WCAG findings exist, name the single highest-priority automated WCAG finding, e.g. *"The highest-priority issue is **[finding name]**, affecting an estimated [pageviews] pageviews across [N] pages"* — close with *"...the rest of the findings and suggested fixes are in the report below."* This is the only automated finding named in chat; the report's own intro/stats stay aggregate-only. If none exist, say no WCAG violations were automatically confirmed and refer separately to any best-practice, manual-review, or manually confirmed findings without implying the site is issue-free.
+2. **Point to the report file:** one final line with its workspace path, saying it opens in any browser and can be printed to PDF; note that the report links to its JSON scan-evidence sidecar. Nothing after that line.
 
 Step 4's fix-automation offer, if it applies at all, comes after as its own turn — don't fold it into this one.
 
