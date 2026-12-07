@@ -45,7 +45,7 @@ What the run changes: nothing on the store and nothing in Noibu, until the
 user asks for a draft. Then it creates exactly the drafts they named. It
 never starts, updates or deletes a test.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-testing"`, `skillVersion: "vscode:1.0.6"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-testing"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Speed and quiet-mode rules (these govern the whole run)
 

@@ -9,7 +9,7 @@ description: "Analyze checkout performance and health using Noibu data. Use when
 Surfaces where shoppers drop off in checkout and what to do about it, as a markdown
 report built from Noibu session, value, and error data.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "checkout-analysis"`, `skillVersion: "vscode:1.0.6"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "checkout-analysis"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## How it works
 
