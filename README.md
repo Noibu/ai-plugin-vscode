@@ -16,7 +16,7 @@ It signs you in to Noibu, picks your store and checks that data is flowing. That
 
 **If the install link doesn't open VS Code:** open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`), run **Chat: Install Plugin from Source**, and enter `Noibu/ai-plugin-vscode`.
 
-Installing adds the **noibu** marketplace, so VS Code picks up new versions of the plugin automatically.
+Installing adds the **noibu** marketplace. Marketplace installs receive updates through VS Code; if you installed from a Git clone, pull the latest repository changes.
 
 ### Requirements
 
@@ -54,35 +54,11 @@ Reports and exports are saved in your workspace under `noibu/`.
 
 - **Noibu tools missing:** run **MCP: List Servers** → **noibu** → **Start Server**, sign in, then start a new Agent-mode chat.
 - **No sign-in prompt:** on Copilot Business or Enterprise, confirm the MCP policy is on for your org.
-- **Anything else:** **MCP: List Servers** → **noibu** → **Show Output**, and send that to your Noibu contact or support@noibu.com.
+- **Anything else:** **MCP: List Servers** → **noibu** → **Show Output**. Review the output and redact sensitive information before sharing it with your Noibu contact or support@noibu.com.
 
-## Maintaining the install link
+## Credits
 
-The button uses VS Code's install link wrapped in a `vscode.dev/redirect` link (GitHub and most help centers strip `vscode://` links). The redirect page drops everything after the first `&`, so the `&` before `plugin=` is **double-encoded** (`%2526`). Build it with:
-
-```python
-from urllib.parse import quote
-inner = "vscode://chat-plugin/install?source=" + quote("Noibu/ai-plugin-vscode", safe="") + quote("&", safe="") + "plugin=noibu"
-print("https://vscode.dev/redirect?url=" + quote(inner, safe=""))
-```
-
-## Automatic versioning
-
-Pushes to `main` trigger a GitHub Actions workflow that increments the patch version in `plugin.json`, `.github/plugin/marketplace.json`, and the `skillVersion` tags in `skills/`, then commits the changes to `main`. A concurrency group serializes version bumps, with retries as a backup for competing pushes. A pull request check verifies that the manifests and skill tags agree.
-
-The version is plugin metadata; cloned installs are updated by pulling the latest repository changes.
-
-## Repository layout
-
-```
-plugin.json   # Agent Plugins 1.0 manifest
-.github/plugin/marketplace.json   # one-plugin catalog; the install link needs it
-mcp.json      # Noibu MCP server (https://mcp.noibu.com/mcp); sign-in handled by VS Code
-skills/       # One folder per skill: SKILL.md + references/
-assets/       # Logos
-```
-
-The skills are derived from the Microsoft Copilot Cowork variant ([Noibu/ai-plugin-copilot-cowork](https://github.com/Noibu/ai-plugin-copilot-cowork)), which in turn derives from the Claude plugin ([Noibu/ai-plugin](https://github.com/Noibu/ai-plugin)). VS Code-specific changes are marked with `<!-- overlay: vscode … -->` comments, and the host rules all skills share live in `skills/querying-noibu-data/references/vscode-runtime.md`. Noibu calls are tagged `skillVersion: "vscode:<version>"` so VS Code usage can be told apart from other clients.
+The skills are adapted from Noibu's [Copilot Cowork plugin](https://github.com/Noibu/ai-plugin-copilot-cowork) and [Claude plugin](https://github.com/Noibu/ai-plugin).
 
 ## License
 
