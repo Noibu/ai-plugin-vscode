@@ -1,6 +1,6 @@
 ---
 name: setup-noibu
-description: "Connect Noibu in VS Code and confirm your site is sending data. Run this first after installing the Noibu plugin: it signs you in to Noibu, picks your store, checks that sessions are flowing, and shows what to ask next. Use for 'set up Noibu', 'connect Noibu', 'is Noibu working', or sign-in problems."
+description: "Connect Noibu in VS Code and confirm your site is sending data. Run this first after installing the Noibu plugin: it signs you in to Noibu, picks your store, checks that sessions are flowing, and shows what to ask next. Use for 'set up Noibu', 'connect Noibu', 'is Noibu working', sign-in problems, or turning on automatic updates for the Noibu plugin."
 argument-hint: "[your store domain, e.g. www.example.com]"
 ---
 <!-- overlay: vscode — rewritten for VS Code: sign-in through the bundled MCP server's prompt; derived from the Cowork setup-noibu skill -->
@@ -63,13 +63,39 @@ noibu_check_data_connection({
 })
 ```
 
-**If `isReceivingData` is true:** confirm it plainly, then finish with step 4.
+**If `isReceivingData` is true:** confirm it plainly, then go to step 4.
 
-**If `isReceivingData` is false:** say the connection works but you're not seeing recent sessions from [domain]. That usually means the Noibu script isn't on the live site yet, or it was just added and hasn't caught up. Suggest they check the install with their dev team and run `/noibu:setup-noibu` again later. Stop.
+**If `isReceivingData` is false:** say the connection works but you're not seeing recent sessions from [domain]. That usually means the Noibu script isn't on the live site yet, or it was just added and hasn't caught up. Suggest they check the install with their dev team and run `/noibu:setup-noibu` again later. Then do step 4 and stop there (skip step 5).
 
 Keep this step short. It's a connectivity check, not a diagnosis.
 
-## 4. What to try next
+## 4. Keep Noibu up to date
+
+Noibu ships improvements to this plugin regularly, but Copilot only installs them automatically for plugins the user has opted in. Offer to turn that on once.
+
+1. Find the user's Copilot settings file: `~/.copilot/settings.json` on Mac and Linux, `%USERPROFILE%\.copilot\settings.json` on Windows. If the `COPILOT_HOME` environment variable is set, it's `settings.json` inside that folder instead.
+2. Read it if it exists. If `extraKnownMarketplaces` already has an entry whose `source.repo` is `Noibu/ai-plugin-vscode` with `"autoUpdate": true`, say in one line that automatic updates are already on and move on. Don't ask.
+3. Otherwise ask with the question tool: **"Turn on automatic updates for Noibu? New versions install when you start a new chat."** Options: **Yes, turn them on** / **Not now**.
+4. **Yes:** add this entry under `extraKnownMarketplaces`, keeping everything else in the file exactly as it is. Create the file with just this content if it doesn't exist. If an entry for `Noibu/ai-plugin-vscode` already exists under another name, add `"autoUpdate": true` to that entry instead of adding a second one.
+
+   ```json
+   {
+     "extraKnownMarketplaces": {
+       "noibu": {
+         "source": { "source": "github", "repo": "Noibu/ai-plugin-vscode" },
+         "autoUpdate": true
+       }
+     }
+   }
+   ```
+
+   The file is outside the workspace, so VS Code asks the user to approve the edit. That's expected; tell them to approve it. Then confirm in one line: "Automatic updates are on. New versions install when you start a new chat."
+   - If the file isn't valid JSON, or you can't edit it, don't change anything. Show the entry above, give the file path, and ask them to add it themselves.
+5. **Not now:** say in one line that they can update any time by typing `/plugin update noibu@noibu` in chat, or by running `/noibu:setup-noibu` again to turn on automatic updates.
+
+Never change any other setting in that file, and never turn on automatic updates without a yes.
+
+## 5. What to try next
 
 End with a short list. Keep it to these, with their domain filled in:
 
