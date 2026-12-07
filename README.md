@@ -68,7 +68,9 @@ print("https://vscode.dev/redirect?url=" + quote(inner, safe=""))
 
 ## Automatic versioning
 
-Every branch push triggers a GitHub Actions workflow that increments the patch version in `plugin.json` and `.github/plugin/marketplace.json`, then commits the version bump back to that branch. The workflow retries if another push reaches the branch at the same time.
+Pushes to `main` trigger a GitHub Actions workflow that increments the patch version in `plugin.json`, `.github/plugin/marketplace.json`, and the `skillVersion` tags in `skills/`, then commits the changes to `main`. A concurrency group serializes version bumps, with retries as a backup for competing pushes. A pull request check verifies that the manifests and skill tags agree.
+
+The version is plugin metadata; cloned installs are updated by pulling the latest repository changes.
 
 ## Repository layout
 
