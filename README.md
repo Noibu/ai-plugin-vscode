@@ -16,7 +16,7 @@ It signs you in to Noibu, picks your store and checks that data is flowing. That
 
 **If the install link doesn't open VS Code:** open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`), run **Chat: Install Plugin from Source**, and enter `Noibu/ai-plugin-vscode`.
 
-Installing adds the **noibu** marketplace. Marketplace installs receive updates through VS Code; if you installed from a Git clone, pull the latest repository changes.
+Installing adds the **noibu** marketplace. VS Code updates the plugin automatically when `extensions.autoUpdate` is enabled (the default). To update immediately, run **Chat: Update Plugins** from the Command Palette.
 
 ### Requirements
 
