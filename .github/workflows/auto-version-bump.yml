@@ -3,7 +3,11 @@ name: Auto version bump
 on:
   push:
     branches:
-      - "**"
+      - main
+
+concurrency:
+  group: version-bump-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -31,8 +35,9 @@ jobs:
             git fetch origin "+${GITHUB_REF}:refs/remotes/origin/${branch}"
             git checkout -B "$branch" "refs/remotes/origin/${branch}"
             node .github/scripts/bump-plugin-version.js
+            node .github/scripts/bump-plugin-version.js --check
             version="$(node -p "require('./plugin.json').version")"
-            git add plugin.json .github/plugin/marketplace.json
+            git add plugin.json .github/plugin/marketplace.json skills/
             git commit -m "chore: bump plugin version to $version"
 
             if git push origin "HEAD:${GITHUB_REF}"; then
