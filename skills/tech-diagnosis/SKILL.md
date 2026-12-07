@@ -11,7 +11,7 @@ description: "Diagnose technical issues and Core Web Vital performance problems 
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "tech-diagnosis"`, `skillVersion: "vscode:1.0.4"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "tech-diagnosis"`, `skillVersion: "vscode:1.0.5"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Setup (always runs first)
 
