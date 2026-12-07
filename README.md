@@ -66,6 +66,10 @@ inner = "vscode://chat-plugin/install?source=" + quote("Noibu/ai-plugin-vscode",
 print("https://vscode.dev/redirect?url=" + quote(inner, safe=""))
 ```
 
+## Automatic versioning
+
+Every branch push triggers a GitHub Actions workflow that increments the patch version in `plugin.json` and `.github/plugin/marketplace.json`, then commits the version bump back to that branch. The workflow retries if another push reaches the branch at the same time.
+
 ## Repository layout
 
 ```

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "noibu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Analyze ecommerce conversion, shopper behavior, errors, and page speed with Noibu data, and fix what you find in your store's code, right from GitHub Copilot in VS Code.",
   "author": {
     "name": "Noibu",
