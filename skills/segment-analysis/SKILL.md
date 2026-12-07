@@ -9,7 +9,7 @@ description: "Analyze segment and traffic performance using Noibu data. Use when
 Surfaces which segments are winning or losing, and why — as a markdown report
 built from Noibu session data.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "segment-analysis"`, `skillVersion: "vscode:1.0.5"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "segment-analysis"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## How it works
 

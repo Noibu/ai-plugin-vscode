@@ -8,7 +8,7 @@ description: An instant, at-a-glance read on your store's health — run on dema
 
 A stateless health check. Every run resolves the domain, pulls fresh Core KPIs + Purchase Funnel data (plus any optional blocks requested), and prints a markdown report directly in the chat response. Nothing persists between runs — no saved state, no config file. Re-run any time for a fresh read.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "store-pulse"`, `skillVersion: "vscode:1.0.5"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "store-pulse"`, `skillVersion: "vscode:1.0.7"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Flow
 
