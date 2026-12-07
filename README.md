@@ -16,7 +16,24 @@ It signs you in to Noibu, picks your store and checks that data is flowing. That
 
 **If the install link doesn't open VS Code:** open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`), run **Chat: Install Plugin from Source**, and enter `Noibu/ai-plugin-vscode`.
 
-Installing adds the **noibu** marketplace. VS Code updates the plugin automatically when `extensions.autoUpdate` is enabled (the default). To update immediately, run **Chat: Update Plugins** from the Command Palette.
+### Updates
+
+`/noibu:setup-noibu` offers to turn on automatic updates for you. To do it yourself, add this to `~/.copilot/settings.json` (`%USERPROFILE%\.copilot\settings.json` on Windows), keeping anything already in the file:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "noibu": {
+      "source": { "source": "github", "repo": "Noibu/ai-plugin-vscode" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+New versions then install when you start a new chat. To update right away, type `/plugin update noibu@noibu` in Copilot Chat.
+
+Copilot only updates plugins from added marketplaces like this one when `autoUpdate` is on. Admins on Copilot Business or Enterprise can turn it on for everyone by setting `autoUpdate: true` on the `noibu` marketplace in enterprise managed settings.
 
 ### Requirements
 
@@ -28,7 +45,7 @@ Installing adds the **noibu** marketplace. VS Code updates the plugin automatica
 
 | Skill | What it does |
 |---|---|
-| `/noibu:setup-noibu` | Sign in to Noibu, pick your store, confirm data is flowing |
+| `/noibu:setup-noibu` | Sign in to Noibu, pick your store, confirm data is flowing, turn on automatic updates |
 | `/noibu:store-pulse` | At-a-glance store health for the last 24 hours |
 | `/noibu:tech-diagnosis` | Errors and Core Web Vitals, with root cause, and a fix in your code when it's open in VS Code |
 | `/noibu:checkout-analysis` | Checkout funnel drop-off, payment and delivery mix, checkout errors |
